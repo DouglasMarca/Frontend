@@ -1,0 +1,50 @@
+<p-toast></p-toast>
+
+<div class="card">
+  <div class="flex justify-content-between align-items-center mb-3">
+    <h2>Gestión de Conductores</h2>
+    <p-button label="Nuevo Conductor" icon="pi pi-plus" (click)="showDialog()"></p-button>
+  </div>
+  
+  <p-table [value]="drivers" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Nombre Completo</th>
+            <th>Licencia</th>
+            <th>Teléfono</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-driver>
+        <tr>
+            <td>{{ driver.fullName }}</td>
+            <td>{{ driver.licenseNumber }}</td>
+            <td>{{ driver.phoneNumber }}</td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr><td colspan="3">No hay conductores registrados.</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- MODAL -->
+<p-dialog header="Registrar Conductor" [(visible)]="visible" [modal]="true" [style]="{ width: '400px' }">
+    <form [formGroup]="driverForm" class="flex flex-column gap-3">
+        <div class="field">
+            <label>Nombre Completo</label>
+            <input pInputText formControlName="fullName" class="w-full" />
+        </div>
+        <div class="field">
+            <label>Nro. Licencia</label>
+            <input pInputText formControlName="licenseNumber" class="w-full" />
+        </div>
+        <div class="field">
+            <label>Teléfono / Celular</label>
+            <input pInputText formControlName="phoneNumber" class="w-full" />
+        </div>
+    </form>
+    <ng-template pTemplate="footer">
+        <p-button label="Cancelar" icon="pi pi-times" (click)="visible = false" styleClass="p-button-text"></p-button>
+        <p-button label="Guardar" icon="pi pi-check" (click)="saveDriver()" [disabled]="driverForm.invalid"></p-button>
+    </ng-template>
+</p-dialog>

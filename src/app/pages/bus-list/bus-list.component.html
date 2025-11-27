@@ -1,0 +1,58 @@
+<p-toast></p-toast> <!-- Notificaciones -->
+
+<div class="card">
+  <div class="flex justify-content-between align-items-center mb-3">
+    <h2>Gestión de Buses</h2>
+    <p-button label="Nuevo Bus" icon="pi pi-plus" (click)="showDialog()"></p-button>
+  </div>
+  
+  <p-table [value]="buses" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Placa</th>
+            <th>Modelo</th>
+            <th>Capacidad</th>
+            <th>Estado</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-bus>
+        <tr>
+            <td>{{ bus.licensePlate }}</td>
+            <td>{{ bus.model }}</td>
+            <td>{{ bus.capacity }}</td>
+            <td>
+                <span [style.color]="bus.status === 'Operational' ? 'green' : 'red'">
+                    {{ bus.status }}
+                </span>
+            </td>
+        </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- VENTANA MODAL DE CREACIÓN -->
+<p-dialog header="Registrar Nuevo Bus" [(visible)]="visible" [modal]="true" [style]="{ width: '400px' }">
+    <form [formGroup]="busForm" class="flex flex-column gap-3">
+        
+        <div class="flex flex-column gap-2">
+            <label>Matrícula / Placa</label>
+            <input pInputText formControlName="licensePlate" placeholder="Ej: 123-ABC" />
+        </div>
+
+        <div class="flex flex-column gap-2">
+            <label>Modelo</label>
+            <input pInputText formControlName="model" placeholder="Ej: Toyota Coaster" />
+        </div>
+
+        <div class="flex flex-column gap-2">
+            <label>Capacidad</label>
+            <input pInputText type="number" formControlName="capacity" />
+        </div>
+
+    </form>
+
+    <ng-template pTemplate="footer">
+        <p-button label="Cancelar" icon="pi pi-times" (click)="visible = false" styleClass="p-button-text"></p-button>
+        <p-button label="Guardar" icon="pi pi-check" (click)="saveBus()" [disabled]="busForm.invalid"></p-button>
+    </ng-template>
+</p-dialog>

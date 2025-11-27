@@ -1,0 +1,89 @@
+<p-toast></p-toast>
+
+<div class="card">
+  <div class="flex justify-content-between align-items-center mb-3">
+    <h2>Gestión de Estudiantes</h2>
+    <p-button label="Nuevo Estudiante" icon="pi pi-plus" (click)="showDialog()"></p-button>
+  </div>
+  
+  <p-table [value]="students" [tableStyle]="{ 'min-width': '60rem' }">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Grado</th>
+            <th>Ruta</th>
+            <th>GPS (Lat/Lng)</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-student>
+        <tr>
+            <td>{{ student.studentCode }}</td>
+            <td>{{ student.fullName }}</td>
+            <td>{{ student.grade }}</td>
+            <td>
+                <p-tag [severity]="student.routeId ? 'info' : 'warning'" 
+                       [value]="student.routeName || 'Sin Asignar'">
+                </p-tag>
+            </td>
+            <td>
+                <small>{{ student.homeLatitude | number:'1.4-4' }}</small><br>
+                <small>{{ student.homeLongitude | number:'1.4-4' }}</small>
+            </td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr><td colspan="5">No se encontraron estudiantes.</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- MODAL CON MAPA -->
+<p-dialog header="Registrar Estudiante" [(visible)]="visible" [modal]="true" [style]="{ width: '600px' }" [maximizable]="true">
+    <form [formGroup]="studentForm" class="flex flex-column gap-3">
+        
+        <div class="formgrid grid">
+            <div class="field col">
+                <label>Código</label>
+                <input pInputText formControlName="studentCode" class="w-full" placeholder="EST-001"/>
+            </div>
+            <div class="field col">
+                <label>Grado</label>
+                <input pInputText formControlName="grade" class="w-full" placeholder="6to Primaria"/>
+            </div>
+        </div>
+
+        <div class="field">
+            <label>Nombre Completo</label>
+            <input pInputText formControlName="fullName" class="w-full" />
+        </div>
+
+        <div class="field">
+            <label>Asignar a Ruta (Opcional)</label>
+            <p-dropdown [options]="routes" formControlName="routeId" optionLabel="name" placeholder="Seleccione ruta" appendTo="body" [style]="{'width':'100%'}" [showClear]="true"></p-dropdown>
+        </div>
+
+        <div class="field">
+            <label class="font-bold block mb-2">Ubicación del Domicilio (Toque en el mapa)</label>
+            
+            <!-- COMPONENTE DE MAPA -->
+            <app-map-picker 
+                (locationSelected)="updateCoordinates($event)"
+                [lat]="studentForm.get('homeLatitude')?.value"
+                [lng]="studentForm.get('homeLongitude')?.value">
+            </app-map-picker>
+
+            <!-- Coordenadas (Readonly para verificar) -->
+            <div class="flex gap-2 mt-2">
+                <small>Lat: {{ studentForm.get('homeLatitude')?.value }}</small>
+                <small>Lng: {{ studentForm.get('homeLongitude')?.value }}</small>
+            </div>
+        </div>
+
+    </form>
+
+    <ng-template pTemplate="footer">
+        <p-button label="Cancelar" icon="pi pi-times" (click)="visible = false" styleClass="p-button-text"></p-button>
+        <p-button label="Guardar Estudiante" icon="pi pi-check" (click)="saveStudent()" [disabled]="studentForm.invalid"></p-button>
+    </ng-template>
+</p-dialog>

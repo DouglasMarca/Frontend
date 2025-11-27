@@ -1,0 +1,10 @@
+/* Importar PrimeNG y Iconos */
+@import "primeng/resources/primeng.css";
+@import "primeicons/primeicons.css";
+
+/* Forzar una fuente segura para evitar el error de decodificación de Inter */
+body {
+    font-family: var(--font-family);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}

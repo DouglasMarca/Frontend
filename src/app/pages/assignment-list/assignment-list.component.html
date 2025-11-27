@@ -1,0 +1,85 @@
+<p-toast></p-toast>
+
+<div class="card">
+  <div class="flex justify-content-between align-items-center mb-3">
+    <h2>Control de Asignaciones Diarias</h2>
+    <p-button label="Nueva Asignación" icon="pi pi-plus" (click)="showDialog()"></p-button>
+  </div>
+  
+  <p-table [value]="assignments" [tableStyle]="{ 'min-width': '60rem' }">
+    <ng-template pTemplate="header">
+        <tr>
+            <th>Fecha</th>
+            <th>Ruta</th>
+            <th>Bus (Placa)</th>
+            <th>Conductor</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-assignment>
+        <tr>
+            <td>{{ assignment.assignedDate | date:'shortDate' }}</td>
+            <td style="font-weight: bold">{{ assignment.routeName }}</td>
+            <td>{{ assignment.busLicensePlate }}</td>
+            <td>{{ assignment.driverName }}</td>
+            <td>
+                <p-tag [severity]="assignment.isActive ? 'success' : 'secondary'" 
+                       [value]="assignment.isActive ? 'En Curso' : 'Finalizada'">
+                </p-tag>
+            </td>
+            <td>
+                <button *ngIf="assignment.isActive" 
+                        pButton 
+                        icon="pi pi-check-square"
+                        label="Finalizar" 
+                        class="p-button-sm p-button-warning"
+                        (click)="complete(assignment.id)">
+                </button>
+            </td>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+        <tr><td colspan="6">No hay asignaciones.</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- MODAL DE ASIGNACIÓN -->
+<p-dialog header="Asignar Ruta" [(visible)]="visible" [modal]="true" [style]="{ width: '500px' }">
+    <form [formGroup]="assignmentForm" class="flex flex-column gap-3" *ngIf="visible">
+        
+        <div class="field">
+            <label class="block mb-2">Fecha de Asignación</label>
+            <p-calendar formControlName="assignedDate" [showIcon]="true" appendTo="body" width="100%"></p-calendar>
+        </div>
+
+        <div class="field">
+            <label class="block mb-2">Seleccionar Ruta</label>
+            <p-dropdown [options]="routes" formControlName="routeId" optionLabel="name" placeholder="Seleccione una ruta" appendTo="body" [style]="{'width':'100%'}"></p-dropdown>
+        </div>
+
+        <div class="field">
+            <label class="block mb-2">Seleccionar Bus</label>
+            <p-dropdown [options]="buses" formControlName="busId" optionLabel="licensePlate" placeholder="Seleccione placa" appendTo="body" [style]="{'width':'100%'}">
+                <ng-template let-bus pTemplate="item">
+                    <div class="flex align-items-center gap-2">
+                        <span>{{ bus.licensePlate }}</span>
+                        <small>({{ bus.model }})</small>
+                    </div>
+                </ng-template>
+            </p-dropdown>
+        </div>
+
+        <div class="field">
+            <label class="block mb-2">Seleccionar Conductor</label>
+            <p-dropdown [options]="drivers" formControlName="driverId" optionLabel="fullName" placeholder="Seleccione conductor" appendTo="body" [style]="{'width':'100%'}"></p-dropdown>
+        </div>
+
+    </form>
+
+    <ng-template pTemplate="footer">
+        <p-button label="Cancelar" icon="pi pi-times" (click)="visible = false" styleClass="p-button-text"></p-button>
+        <p-button label="Asignar" icon="pi pi-check" (click)="saveAssignment()" [disabled]="assignmentForm.invalid"></p-button>
+    </ng-template>
+</p-dialog>
